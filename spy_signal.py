@@ -8,17 +8,20 @@ SPY Enhanced Signal Scanner
 - Full scoring with color-coded analysis
 """
 
-import time
+import os, time
 import requests
 import warnings
 warnings.filterwarnings("ignore")
 import plotext as plt
 from datetime import datetime, time as dtime
 import pytz
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # ── Config ────────────────────────────────────────────────────────────────
-API_KEY    = "PKNOWY2Y3HNQK7G7S6KCCYIAIJ"
-SECRET_KEY = "A6NxGmutYad9tYXJegNeGNfoZWaM22pDZa5ijeyMGj2P"
+API_KEY    = os.environ["ALPACA_API_KEY"]
+SECRET_KEY = os.environ["ALPACA_SECRET_KEY"]
 
 SYMBOL   = "SPY"
 INTERVAL = 300   # seconds between checks
@@ -34,15 +37,20 @@ MARKET_OPEN  = dtime(9, 30)
 MARKET_CLOSE = dtime(16, 0)
 
 # ── Colors ────────────────────────────────────────────────────────────────
-G  = "\033[92m"   # green
-R  = "\033[91m"   # red
-Y  = "\033[93m"   # yellow
-C  = "\033[96m"   # cyan
-M  = "\033[95m"   # magenta
-W  = "\033[97m"   # white
-DM = "\033[2m"    # dim
-B  = "\033[1m"    # bold
-X  = "\033[0m"    # reset
+G   = "\033[92m"   # green
+R   = "\033[91m"   # red
+Y   = "\033[93m"   # yellow
+C   = "\033[96m"   # cyan
+M   = "\033[95m"   # magenta
+W   = "\033[97m"   # white
+DM  = "\033[2m"    # dim
+B   = "\033[1m"    # bold
+X   = "\033[0m"    # reset
+BG_G = "\033[42m"  # green background
+BG_R = "\033[41m"  # red background
+BK   = "\033[30m"  # black text
+
+ENTER_NOW_THRESHOLD = 4  # |score| must reach this for ENTER NOW
 
 # ── Market ────────────────────────────────────────────────────────────────
 def is_market_open():
@@ -390,6 +398,20 @@ def signal_from_score(score):
         return "PUTS"
     return "WAIT"
 
+def print_enter_now(signal, score):
+    if abs(score) < ENTER_NOW_THRESHOLD:
+        return
+    is_calls = signal == "CALLS"
+    bg   = BG_G if is_calls else BG_R
+    side = "CALLS" if is_calls else "PUTS"
+    pad  = " " * 62
+    line = f"{'  ██████  ENTER NOW — ' + side + '  ██████':^62}"
+    sub  = f"{'Score ' + str(score) + ' | Very High Confidence':^62}"
+    print(f"\n{B}{bg}{BK}{pad}{X}")
+    print(f"{B}{bg}{BK}{line}{X}")
+    print(f"{B}{bg}{BK}{sub}{X}")
+    print(f"{B}{bg}{BK}{pad}{X}\n")
+
 # ── Dashboard ─────────────────────────────────────────────────────────────
 def col(tag):
     return {"bull": G, "bear": R, "neutral": W}.get(tag, W)
@@ -409,6 +431,8 @@ def print_dashboard(signal, reasons, score, data):
     print(f"\n  Signal : {B}{sig_c}{signal}{X}   "
           f"Score : {B}{score_c}{score:+d}{X}   "
           f"SPY @ {B}${price:.2f}{X}\n")
+
+    print_enter_now(signal, score)
 
     # ── Indicators table
     e9, e21  = data["e9"], data["e21"]

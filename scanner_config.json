@@ -1,0 +1,19 @@
+{
+  "_comment": "Auto-updated by optimizer.py",
+  "_last_optimized": "2026-05-28 12:18 ET",
+  "_profit_factor_train": 1.5424,
+  "_profit_factor_test": 1.1053,
+  "_trade_count_train": 405,
+  "_trade_count_test": 221,
+  "ema_pts": 2,
+  "vwap_pos_pts": 2,
+  "vwap_bounce_pts": 3,
+  "vwap_bounce_atr": 0.2,
+  "orb_fresh_pts": 3,
+  "orb_fresh_atr": 1.0,
+  "orb_ext_pts": 1,
+  "ob_zone_pts": 3,
+  "ob_near_pts": 1,
+  "allow_afternoon": false,
+  "require_specific_setup": true
+}

@@ -1,1 +1,8 @@
-.claude/worktrees/
+.claude/
+.env
+.DS_Store
+.bar_cache/
+__pycache__/
+*.pyc
+*.pkl
+
